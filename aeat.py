@@ -14,7 +14,7 @@ from trytond.model import ModelSQL, ModelView, fields, Workflow
 from trytond.wizard import Wizard, StateView, StateAction, Button
 from trytond.pyson import Eval, Bool, PYSONEncoder
 from trytond.pool import Pool
-from trytond.transaction import Transaction
+from trytond.transaction import Transaction, without_check_access
 import trytond.config as config
 from trytond.i18n import gettext
 from trytond.exceptions import UserError
@@ -228,14 +228,14 @@ class SIIReport(Workflow, ModelSQL, ModelView):
         'Currency'), 'on_change_with_currency')
     fiscalyear = fields.Many2One('account.fiscalyear', 'Fiscal Year',
         required=True, states={
-            'readonly': ((Eval('state') != 'draft')
-                | (Eval('lines', [0]) & Eval('fiscalyear'))),
+            'readonly': Eval('state') != 'draft',
+            'editable': ~(Eval('lines', [0]) & Eval('fiscalyear')),
         })
     period = fields.Many2One('account.period', 'Period', required=True,
         domain=[('fiscalyear', '=', Eval('fiscalyear'))],
         states={
-            'readonly': ((Eval('state') != 'draft')
-                | (Eval('lines', [0]) & Eval('period'))),
+            'readonly': Eval('state') != 'draft',
+            'editable': ~(Eval('lines', [0]) & Eval('period')),
         })
     load_date = fields.Date('Load Date',
         domain=['OR', [
@@ -251,13 +251,13 @@ class SIIReport(Workflow, ModelSQL, ModelView):
     operation_type = fields.Selection(COMMUNICATION_TYPE, 'Operation Type',
         required=True,
         states={
-            'readonly': ((~Eval('state').in_(['draft', 'confirmed']))
-                | (Eval('lines', [0]) & Eval('operation_type'))),
+            'readonly': ~Eval('state').in_(['draft', 'confirmed']),
+            'editable': ~(Eval('lines', [0]) & Eval('operation_type')),
         })
     book = fields.Selection(BOOK_KEY, 'Book', required=True,
         states={
-            'readonly': ((~Eval('state').in_(['draft', 'confirmed']))
-                | (Eval('lines', [0]) & Eval('book'))),
+            'readonly': ~Eval('state').in_(['draft', 'confirmed']),
+            'editable': ~(Eval('lines', [0]) & Eval('book')),
         })
     state = fields.Selection([
             ('draft', 'Draft'),
@@ -619,7 +619,8 @@ class SIIReport(Workflow, ModelSQL, ModelView):
             if not self.response:
                 self.state == 'sending'
                 self.response = json.dumps(helpers.serialize_object(res))
-                self.save()
+                with without_check_access():
+                    self.save()
                 Transaction().commit()
         self._save_response(self.response)
 
@@ -651,7 +652,8 @@ class SIIReport(Workflow, ModelSQL, ModelView):
             if not self.response:
                 self.state == 'sending'
                 self.response = json.dumps(helpers.serialize_object(res))
-                self.save()
+                with without_check_access():
+                    self.save()
                 Transaction().commit()
         self._save_response(self.response)
 
@@ -826,7 +828,8 @@ class SIIReport(Workflow, ModelSQL, ModelView):
             if not self.response:
                 self.state == 'sending'
                 self.response = json.dumps(helpers.serialize_object(res))
-                self.save()
+                with without_check_access():
+                    self.save()
                 Transaction().commit()
         self._save_response(self.response)
 
@@ -858,7 +861,8 @@ class SIIReport(Workflow, ModelSQL, ModelView):
             if not self.response:
                 self.state == 'sending'
                 self.response = json.dumps(helpers.serialize_object(res))
-                self.save()
+                with without_check_access():
+                    self.save()
                 Transaction().commit()
         self._save_response(self.response)
 
@@ -874,13 +878,15 @@ class SIIReport(Workflow, ModelSQL, ModelView):
                         response_line.CodigoErrorRegistro)
                     report_line.communication_msg = (
                         response_line.DescripcionErrorRegistro)
-                    report_line.save()
+                    with without_check_access():
+                        report_line.save()
             if not self.communication_state:
                 self.communication_state = response.EstadoEnvio
             if not self.csv:
                 self.csv = response.CSV
             self.response = ''
-            self.save()
+            with without_check_access():
+                self.save()
 
     def query_recieved_invoices(self, last_invoice=None):
         pool = Pool()
