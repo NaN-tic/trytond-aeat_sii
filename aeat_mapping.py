@@ -419,19 +419,13 @@ class IssuedInvoiceMapper(BaseInvoiceMapper):
                 else:
                     tax_detail = self.build_taxes(tax)
                 if tax_detail:
-                    if (not detail['Sujeta'] or
-                            not detail['Sujeta'].get('NoExenta')):
-                        detail['Sujeta'].update({
-                            'NoExenta': {
-                                'TipoNoExenta': not_exempt_kind,
-                                'DesgloseIVA': {
-                                    'DetalleIVA': [tax_detail]
-                                }
-                            }
+                    non_exempt = detail['Sujeta'].setdefault('NoExenta', {
+                        'TipoNoExenta': not_exempt_kind,
+                        'DesgloseIVA': {'DetalleIVA': []},
                         })
-                    else:
-                        detail['Sujeta']['NoExenta']['DesgloseIVA'][
-                            'DetalleIVA'].append(tax_detail)
+                    if non_exempt['TipoNoExenta'] != not_exempt_kind:
+                        non_exempt['TipoNoExenta'] = 'S3'
+                    non_exempt['DesgloseIVA']['DetalleIVA'].append(tax_detail)
             elif exempt_kind:
                 if exempt_kind != 'NotSubject':
                     baseimponible = self.get_tax_base(tax)
