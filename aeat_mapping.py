@@ -74,6 +74,11 @@ class BaseInvoiceMapper(Model):
         val = attrgetter('company_base')(tax)
         return val
 
+    @staticmethod
+    def _exempt_intra_community_purchase(tax):
+        return (tax.sii_received_key == '09' and tax.type == 'percentage'
+            and tax.rate == 0 and not tax.sii_subjected_key)
+
     def _not_deductible_taxes(self, invoice):
         pool = Pool()
         Tax = pool.get('account.tax')
@@ -92,7 +97,8 @@ class BaseInvoiceMapper(Model):
                 tax = Tax(tax_value.tax)
                 if tax.tax_kind in ('surcharge', 'irpf'):
                     continue
-                rate = tools._rate_to_percent(tax.rate)
+                rate = ('exempt' if self._exempt_intra_community_purchase(tax)
+                    else tools._rate_to_percent(tax.rate))
                 non_deductible_base = currency.round(
                     tax_value.base
                     * (1 - line.taxes_deductible_rate))
@@ -585,19 +591,18 @@ class RecievedInvoiceMapper(BaseInvoiceMapper):
                     validate_tax)
         for rate, tax in not_deductible_taxes.items():
             details = ret['DesgloseFactura']['DesgloseIVA']['DetalleIVA']
-            rate_used = False
             for detail in details:
-                if detail.get('TipoImpositivo', None) == rate:
-                    rate_used =True
+                if detail.get('TipoImpositivo', 'exempt') == rate:
                     detail['BaseImponible'] += tax['base']
-                    detail['CuotaSoportada'] += tax['amount']
+                    if rate != 'exempt':
+                        detail['CuotaSoportada'] += tax['amount']
                     break
-            if not rate_used:
-                details.append({
-                        'TipoImpositivo': rate,
-                        'BaseImponible': tax['base'],
-                        'CuotaSoportada': tax['amount'],
-                        })
+            else:
+                detail = {'BaseImponible': tax['base']}
+                if rate != 'exempt':
+                    detail['TipoImpositivo'] = rate
+                    detail['CuotaSoportada'] = tax['amount']
+                details.append(detail)
 
         if isp_taxes:
             ret['DesgloseFactura']['InversionSujetoPasivo'] = {
@@ -619,6 +624,8 @@ class RecievedInvoiceMapper(BaseInvoiceMapper):
     def build_taxes(self, invoice, tax):
         if not tax:
             return {}
+        if self._exempt_intra_community_purchase(tax.tax):
+            return {'BaseImponible': self.tax_base(tax)}
         if (type_ := tax.tax.type) == 'percentage':
             rate = tax.tax.rate
         elif type_ == 'fixed':

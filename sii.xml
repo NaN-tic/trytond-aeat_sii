@@ -96,6 +96,10 @@ this repository contains the full copyright notices and license terms. -->
             <field name="sii_exemption_cause">NotSubject</field>
         </record>
 
+        <record model="account.tax.template" id="account_es.iva_IC_compras_exento_dda_bc">
+            <field name="sii_book_key">R</field>
+            <field name="sii_received_key">09</field>
+        </record>
         <record model="account.tax.template" id="account_es.iva_IC_compras_2_bc_1">
             <field name="sii_book_key">R</field>
             <field name="sii_received_key">09</field>
