@@ -1568,6 +1568,19 @@ class SIIReportLine(ModelSQL, ModelView):
             return ['in']
         return ['in', 'out']
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.invoice:
+            parts.append(self.invoice.rec_name)
+        if self.state:
+            field = type(self).state
+            parts.append(field.translated().__get__(self, type(self)))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('invoice.rec_name', *clause[1:])]
+
 
 class SIIReportLineTax(ModelSQL, ModelView):
     '''
@@ -1585,6 +1598,18 @@ class SIIReportLineTax(ModelSQL, ModelView):
     surcharge_amount = fields.Numeric('Surcharge Amount', readonly=True)
     reagyp_rate = fields.Numeric('REAGYP Rate', readonly=True)
     reagyp_amount = fields.Numeric('REAGYP Amount', readonly=True)
+
+    def get_rec_name(self, name):
+        parts = []
+        if self.amount is not None:
+            parts.append(str(self.amount))
+        if self.line:
+            parts.append(self.line.rec_name)
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('line.rec_name', *clause[1:])]
 
 
 class CreateSiiIssuedPendingView(ModelView):
