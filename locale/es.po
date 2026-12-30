@@ -1898,3 +1898,47 @@ msgstr "Fecha de la factura"
 msgctxt "field:aeat.sii.report.lines,invoice_total_amount:"
 msgid "Invoice Total Amount"
 msgstr "Importe total de la factura"
+
+msgctxt "field:company.company,registration_data_book:"
+msgid "Book"
+msgstr "Libro"
+
+msgctxt "model:account.configuration.default_sii,string:"
+msgid "Account Configuration Default Sii"
+msgstr "Configuración contabilidad valores por defecto SII"
+
+msgctxt "model:aeat.sii.issued.pending.view,string:"
+msgid "Aeat Sii Issued Pending View"
+msgstr "Vista de facturas emitidas pendientes del SII"
+
+msgctxt "model:aeat.sii.received.pending.view,string:"
+msgid "Aeat Sii Received Pending View"
+msgstr "Vista de facturas recibidas pendientes del SII"
+
+msgctxt "model:aeat.sii.report,string:"
+msgid "Aeat Sii Report"
+msgstr "Informe SII"
+
+msgctxt "model:aeat.sii.report.line.tax,string:"
+msgid "Aeat Sii Report Line Tax"
+msgstr "Impuesto de la línea del informe del SII"
+
+msgctxt "model:aeat.sii.report.lines,string:"
+msgid "Aeat Sii Report Lines"
+msgstr "Líneas del informe del SII"
+
+msgctxt "model:aeat.sii.reset.keys.end,string:"
+msgid "Aeat Sii Reset Keys End"
+msgstr "Fin Restablecimiento por defecto de las claves del SII"
+
+msgctxt "model:aeat.sii.reset.keys.start,string:"
+msgid "Aeat Sii Reset Keys Start"
+msgstr "Inicio Restablecimiento por defecto de las claves del SII"
+
+msgctxt "wizard_button:aeat.sii.load_pkcs12,start,end:"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "wizard_button:aeat.sii.load_pkcs12,start,load:"
+msgid "Load"
+msgstr "Cargar"
