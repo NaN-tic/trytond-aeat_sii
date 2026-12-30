@@ -6,14 +6,13 @@ from unittest.mock import patch
 from stdnum import get_cc_module
 from proteus import Model
 from trytond.exceptions import UserWarning
-from trytond.modules.account_es.tests.tools import (create_chart,
-    get_accounts)
+from trytond.modules.account_es.tests.tools import (
+    activate_es_modules, create_chart, get_accounts)
 from trytond.modules.account.tests.tools import create_fiscalyear
 from trytond.modules.account_invoice.tests.tools import \
     set_fiscalyear_invoice_sequences
 from trytond.modules.company.tests.tools import create_company, get_company
 from trytond.tests.test_tryton import drop_db
-from trytond.tests.tools import activate_modules
 
 
 class Test(unittest.TestCase):
@@ -40,7 +39,7 @@ class Test(unittest.TestCase):
         today = datetime.date.today()
 
         # Activate modules
-        activate_modules(['aeat_sii', 'account_code_digits'])
+        activate_es_modules(['aeat_sii', 'account_code_digits'])
 
         # Create company
         _ = create_company()
